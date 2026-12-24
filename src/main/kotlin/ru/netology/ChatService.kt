@@ -25,14 +25,17 @@ object ChatService {
     fun getChats(): List<Chat> = chats.toList()
 
     fun getUnreadChatsCount(): Int =
-        chats.count { chat ->
-            chat.messages.any { message -> !message.isRead }
-        }
+        chats.asSequence()
+            .count { chat ->
+                chat.messages.any { message -> !message.isRead }
+            }
 
     fun getLastMessages(): List<String> =
-        chats.map { chat ->
-            chat.messages.lastOrNull()?.text ?: "нет сообщений"
-        }
+        chats.asSequence()
+            .map { chat ->
+                chat.messages.lastOrNull()?.text ?: "нет сообщений"
+            }
+            .toList()
 
     fun getMessages(companionId: Int, count: Int): List<Message> {
         if (count <= 0) {
@@ -44,9 +47,11 @@ object ChatService {
         val chat = getChat(companionId)
         val selectedMessages = chat.messages.takeLast(count)
 
-        val readMessages = selectedMessages.map { message ->
-            message.copy(isRead = true)
-        }
+        val readMessages = selectedMessages.asSequence()
+            .map { message ->
+                message.copy(isRead = true)
+            }
+            .toList()
 
         readMessages.forEach { readMessage ->
             val index = chat.messages.indexOfFirst { message ->
